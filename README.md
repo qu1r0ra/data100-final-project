@@ -84,12 +84,12 @@ Various scripts and notebooks in this repository are reproduced or adapted from 
 
 <!-- Link reference definitions -->
 
-[title-image]: ./readme/title.jpg
 [badge-course]: https://img.shields.io/badge/AY2526--T1-DATA100-blue
 [badge-python]: https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=fff
 [cc-by-sa]: https://creativecommons.org/licenses/by-sa/4.0/
 [cc-by-sa-shield]: https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg
-[kuairec-website]: https://kuairec.com/
-[kuairec-paper]: https://arxiv.org/abs/2202.10842
-[kuairec-main-github]: https://github.com/chongminggao/KuaiRec
 [kuairec-demo-github]: https://github.com/xiwenchao/fully_observed_demo
+[kuairec-main-github]: https://github.com/chongminggao/KuaiRec
+[kuairec-paper]: https://arxiv.org/abs/2202.10842
+[kuairec-website]: https://kuairec.com/
+[title-image]: ./readme/title.jpg
