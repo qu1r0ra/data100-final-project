@@ -1,0 +1,33 @@
+stages:
+  - lint
+  - test
+  - sast
+
+include:
+  - template: Security/SAST.gitlab-ci.yml
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  PYTHON_VERSION: "3.11"
+
+lint:
+  stage: lint
+  image: python:$PYTHON_VERSION
+  cache:
+    key: "pip-cache"
+    paths:
+      - .cache/pip
+      - .venv/
+  before_script:
+    - python --version
+    - pip install --upgrade pip
+    - pip install uv
+    - uv sync --all-groups
+  script:
+    - uv run ruff check src/
+    - uv run ruff format --check src/
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
