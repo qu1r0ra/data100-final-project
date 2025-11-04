@@ -36,7 +36,7 @@ This work builds upon the KuaiRec dataset and codebase:
 
 > Gao, C., et al. (2022). "KuaiRec: A Fully-Observed Dataset and Insights for Evaluating Recommender Systems." _CIKM '22_.
 >
-> Paper: [https://arxiv.org/abs/2202.10842][kuairec-paper]
+> Paper: [arXiv.org][kuairec-paper]
 >
 > Website: [kuairec.com][kuairec-website]
 >
