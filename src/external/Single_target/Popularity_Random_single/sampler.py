@@ -52,7 +52,8 @@ class Sampler:
 
     def get_result(self, sampled_results):
         # self._test_user_to_items = defaultdict(list)
-        indices = sampled_results.indices
+        indices = sampled_results.indices.astype(int)
+        indptr = sampled_results.indptr.astype(int)
         test_user_to_items = {
             k: indices[l:r].tolist()
             for k, (l, r) in enumerate(
@@ -70,15 +71,21 @@ class Sampler:
             le_item = self.original_matrix.translator.le_item
 
             test_user_to_items_bigID = {
-                str(le_user.inverse_transform([k])[0]): le_item.inverse_transform(v)
+                str(le_user.inverse_transform([k])[0]): le_item.inverse_transform(
+                    np.array(v, dtype=int)
+                )
                 for k, v in test_user_to_items.items()
             }
 
             test_list_bigID = list(
                 zip(
                     [0] * len(test_list),
-                    le_user.inverse_transform([user for _, user, _ in test_list]),
-                    le_item.inverse_transform([item for _, _, item in test_list]),
+                    le_user.inverse_transform(
+                        np.array([user for _, user, _ in test_list], dtype=int)
+                    ),
+                    le_item.inverse_transform(
+                        np.array([item for _, _, item in test_list], dtype=int)
+                    ),
                 )
             )
             # [(0, user, item) for _, user, item in test_list]
@@ -115,6 +122,7 @@ class Sampler:
         sampled_num = np.random.choice(
             self.all_num, size=int(ratio * self.all_num), replace=False, p=probability
         )
+        sampled_num = np.array(sampled_num, dtype=int)
         sampled_results = self.get_sampled_matrix_from_sampled_integers(sampled_num)
         return self.get_result(sampled_results)
 
