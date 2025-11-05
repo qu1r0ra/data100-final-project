@@ -37,21 +37,21 @@ class _Config:
         self.init_bandit_parm()
 
     def init_basic(self):
-        with open("../../../data/FM-train-data/review_dict_train.json", "r") as f:
+        with open("../../../../data/FM-train-data/review_dict_train.json", "r") as f:
             self._train_user_to_items = json.load(f)
-        with open("../../../data/FM-train-data/review_dict_valid.json", "r") as f:
+        with open("../../../../data/FM-train-data/review_dict_valid.json", "r") as f:
             self._valid_user_to_items = json.load(f)
-        with open("../../../data/FM-train-data/review_dict_test.json", "r") as f:
+        with open("../../../../data/FM-train-data/review_dict_test.json", "r") as f:
             self._test_user_to_items = json.load(f)
-        with open("../../../data/FM-train-data/FM_busi_list.pickle", "rb") as f:
+        with open("../../../../data/FM-train-data/FM_busi_list.pickle", "rb") as f:
             self.busi_list = pickle.load(f)
-        with open("../../../data/FM-train-data/FM_user_list.pickle", "rb") as f:
+        with open("../../../../data/FM-train-data/FM_user_list.pickle", "rb") as f:
             self.user_list = pickle.load(f)
-        with open("../../../data/FM-train-data/FM_train_list.pickle", "rb") as f:
+        with open("../../../../data/FM-train-data/FM_train_list.pickle", "rb") as f:
             self.train_list = pickle.load(f)
-        with open("../../../data/FM-train-data/FM_valid_list.pickle", "rb") as f:
+        with open("../../../../data/FM-train-data/FM_valid_list.pickle", "rb") as f:
             self.valid_list = pickle.load(f)
-        with open("../../../data/FM-train-data/FM_test_list.pickle", "rb") as f:
+        with open("../../../../data/FM-train-data/FM_test_list.pickle", "rb") as f:
             self.test_list = pickle.load(f)
 
         self.new_users_dict = dict()
@@ -70,17 +70,17 @@ class _Config:
             self.recommended_list[str(user)] = list()
 
         # _______ item info _______
-        with open("../../../data/FM-train-data/item_dict-merge.json", "r") as f:
+        with open("../../../../data/FM-train-data/item_dict-merge.json", "r") as f:
             self.item_dict = json.load(f)
 
-        with open("../../../data/FM-train-data/busi_list_test.json", "r") as f:
+        with open("../../../../data/FM-train-data/busi_list_test.json", "r") as f:
             busi_list = json.load(f)
-        with open("../../../data/FM-train-data/photo_trans.json", "r") as f:
+        with open("../../../../data/FM-train-data/photo_trans.json", "r") as f:
             photo_trans = json.load(f)
         self.busi_list_test = [photo_trans[str(photo)] for photo in busi_list]
 
         with open(
-            "../../../data/FM-train-data/redefined_item_popularity.json", "r"
+            "../../../../data/FM-train-data/redefined_item_popularity.json", "r"
         ) as f:
             item_dict = json.load(f)
 
@@ -88,7 +88,7 @@ class _Config:
         self.popular_items = [int(a_0[0]) for a_0 in temp_list]
 
         with open(
-            "../../../data/FM-train-data/item_positive_distribution.json", "r"
+            "../../../../data/FM-train-data/item_positive_distribution.json", "r"
         ) as f:
             item_dict = json.load(f)
 
@@ -168,7 +168,7 @@ class _Config:
                 self.city_count, self.category_count, self.feature_count
             )
         )
-        fp = "../../../data/FM-model-merge/KS_FM_model_2.pt"
+        fp = "../../../../data/FM-model-merge/KS_FM_model_2.pt"
         model = FactorizationMachine(
             emb_size=64,
             user_length=len(self.user_list),

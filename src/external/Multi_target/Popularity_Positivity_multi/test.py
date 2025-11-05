@@ -11,15 +11,15 @@ from pn import PolicyNetwork
 import random
 import sampler
 
-with open("../../../data/FM-train-data/redefined_item_popularity.json", "r") as f:
+with open("../../../../data/FM-train-data/redefined_item_popularity.json", "r") as f:
     popular_item = json.load(f)
 
 
-with open("../../../data/FM-train-data/item_positive_distribution.json", "r") as f:
+with open("../../../../data/FM-train-data/item_positive_distribution.json", "r") as f:
     positive_item = json.load(f)
 
 
-with open("../../../data/FM-train-data/item_dict-merge.json", "r") as f:
+with open("../../../../data/FM-train-data/item_dict-merge.json", "r") as f:
     item_dict_att = json.load(f)
 
 tem_dict = dict()

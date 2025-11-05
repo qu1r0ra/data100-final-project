@@ -197,7 +197,7 @@ def main():
 
                 print("\n\n\nHello! I am glad to serve you!")
 
-                write_fp = "../../../data/interaction-log/{}/v6-code-{}-s-{}-e-{}-lr-{}-gamma-{}-playby-{}-stra-{}-topK-{}-trick-{}-eval-{}-init-{}-mini-{}-always-{}-upcount-{}-upreg-{}.txt".format(
+                write_fp = "../../../../data/interaction-log/{}/v6-code-{}-s-{}-e-{}-lr-{}-gamma-{}-playby-{}-stra-{}-topK-{}-trick-{}-eval-{}-init-{}-mini-{}-always-{}-upcount-{}-upreg-{}.txt".format(
                     A.mod.lower(),
                     A.code,
                     A.startFrom,

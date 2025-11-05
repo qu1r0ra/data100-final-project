@@ -9,7 +9,7 @@ import seaborn as sns
 
 class Dataset:
     def __init__(self):
-        with open("../../../data/FM-train-data/test_photo_record.json", "r") as f:
+        with open("../../../../data/FM-train-data/test_photo_record.json", "r") as f:
             self.popularity = json.load(f)
 
 

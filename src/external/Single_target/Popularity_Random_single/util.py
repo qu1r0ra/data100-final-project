@@ -12,7 +12,7 @@ from matplotlib.font_manager import FontProperties
 
 
 class Dataset:
-    def __init__(self, lastpath="../../../data/FM-train-data"):
+    def __init__(self, lastpath="../../../../data/FM-train-data"):
         self.lastpath = lastpath
 
     def load_file(self, filename, change_lastpath=False, lastpath=""):
@@ -186,7 +186,7 @@ def get_redefined_popularity_from_original_exposure_distribution(data):
 
 if __name__ == '__main__':
 
-    data = Dataset(lastpath="../../../data/FM-train-data")
+    data = Dataset(lastpath="../../../../data/FM-train-data")
 
     data.user_positive = data.load_file('review_dict_test.json')
     data.item_feature = data.load_file('item_dict-merge.json')
