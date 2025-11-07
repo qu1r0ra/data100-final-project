@@ -1,6 +1,6 @@
-import pandas as pd
-import numpy as np
 from typing import Any
+
+import pandas as pd
 
 
 def safe_mode(x: pd.Series) -> Any:
