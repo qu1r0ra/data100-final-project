@@ -38,6 +38,51 @@ def set_seed(seed: int = RANDOM_SEED):
 # Cleaning and preprocessing
 # ============================================================
 
+# Describing
+
+interactions_df_cols_to_describe = [
+    "play_duration",
+    "video_duration",
+]
+
+users_df_cols_to_describe = [
+    "is_lowactive_period",
+    "follow_user_num",
+    "fans_user_num",
+    "friend_user_num",
+    "register_days",
+]
+
+items_df_cols_to_describe = [
+    "video_duration",
+    "show_cnt",
+    "show_user_num",
+    "play_cnt",
+    "play_user_num",
+    "complete_play_user_num",
+    "valid_play_user_num",
+    "long_time_play_user_num",
+    "short_time_play_user_num",
+    "play_progress",
+    "comment_stay_duration",
+    "like_user_num",
+    "double_click_cnt",
+    "cancel_like_user_num",
+    "comment_user_num",
+    "reply_comment_cnt",
+    "delete_comment_user_num",
+    "comment_like_user_num",
+    "follow_user_num",
+    "cancel_follow_user_num",
+    "share_user_num",
+    "download_user_num",
+    "report_user_num",
+    "reduce_similar_user_num",
+    "cancel_collect_user_num",
+]
+
+# Dropping
+
 interactions_df_cols_to_drop = ["date", "timestamp"]
 
 users_df_cols_to_drop = [
@@ -83,21 +128,28 @@ items_agg_dict = {
     "video_type": safe_mode,
     "upload_dt": safe_mode,
     "visible_status": safe_mode,
-    "video_duration": "mean",
+    "video_duration_item": "mean",
     # Exposure counts
     "show_cnt": "sum",
     "play_cnt": "sum",
+    "double_click_cnt": "sum",
     # Continuous / engagement quality
     "play_progress": "mean",
     "comment_stay_duration": "mean",
     # Daily user metrics — averaged
     "show_user_num": "mean",
     "play_user_num": "mean",
+    "complete_play_user_num": "mean",
+    "valid_play_user_num": "mean",
+    "long_time_play_user_num": "mean",
+    "short_time_play_user_num": "mean",
     "like_user_num": "mean",
     "cancel_like_user_num": "mean",
     "comment_user_num": "mean",
+    "reply_comment_cnt": "mean",
+    "delete_comment_user_num": "mean",
     "comment_like_user_num": "mean",
-    "follow_user_num": "mean",
+    "follow_user_num_item": "mean",
     "cancel_follow_user_num": "mean",
     "share_user_num": "mean",
     "download_user_num": "mean",
@@ -112,16 +164,13 @@ items_agg_dict = {
 # ============================================================
 
 # TODO: Complete list
-# NOTE: Currently at booleans (e.g., is_live_streamer)
+# Currently at datetime
 items_numerical_features = [
     "play_duration",
-    "video_duration_x",
-    "is_lowactive_period",
+    "video_duration_interaction",
 ]
 
-items_categorical_features = [
-    "user_active_degree",
-]
+items_categorical_features = []
 
 set_seed()
 
