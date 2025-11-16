@@ -4,6 +4,7 @@ Defines shared paths, constants, and helper functions for
 all notebooks and modules made by the authors.
 """
 
+import os
 import random
 from pathlib import Path
 
@@ -20,6 +21,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_ROOT / "data"
 NOTEBOOKS_DIR = PROJECT_ROOT / "notebooks"
 SRC_DIR = PROJECT_ROOT / "src"
+
+MASKED_DIR = DATA_DIR / "masked"
+IMPUTED_DIR = DATA_DIR / "imputed"
+MODELS_DIR = DATA_DIR / "models"
+RESULTS_DIR = DATA_DIR / "results"
+
+DATA_DIRS = [MASKED_DIR, IMPUTED_DIR, MODELS_DIR, RESULTS_DIR]
 
 # ============================================================
 # Reproducibility
@@ -256,9 +264,14 @@ MODELING_ENCRYPTED_COLS = [
 TARGET_COL = "like"
 
 # ============================================================
-# Invoke
+# Initialization
 # ============================================================
 
 set_seed()
 
-print("[CONFIG] Random seed set.")
+print("[CONFIG] Random seed initialized.")
+
+for dir in DATA_DIRS:
+    os.makedirs(dir, exist_ok=True)
+
+print("[CONFIG] Data directories initialized.")
