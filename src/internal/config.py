@@ -271,7 +271,7 @@ set_seed()
 
 print("[CONFIG] Random seed initialized.")
 
-for dir in DATA_DIRS:
-    os.makedirs(dir, exist_ok=True)
+for data_dir in DATA_DIRS:
+    os.makedirs(data_dir, exist_ok=True)
 
 print("[CONFIG] Data directories initialized.")
