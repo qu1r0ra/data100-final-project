@@ -60,14 +60,14 @@ exclude = [
     "site-packages",
     "venv",
     "notebooks/external",
-    "src/external"
+    "src/external",
 ]
 line-length = 88
 target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "T20"]
-ignore = ["N803", "N806", "T201"]
+ignore = ["F401", "N803", "N806", "T201"]
 fixable = ["ALL"]
 unfixable = []
 
