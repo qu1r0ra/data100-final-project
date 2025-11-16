@@ -40,12 +40,12 @@ def set_seed(seed: int = RANDOM_SEED):
 
 # Describing
 
-interactions_df_cols_to_describe = [
+INTERACTIONS_DF_COLS_TO_DESCRIBE = [
     "play_duration",
     "video_duration",
 ]
 
-users_df_cols_to_describe = [
+USERS_DF_COLS_TO_DESCRIBE = [
     "is_lowactive_period",
     "follow_user_num",
     "fans_user_num",
@@ -53,7 +53,7 @@ users_df_cols_to_describe = [
     "register_days",
 ]
 
-items_df_cols_to_describe = [
+ITEMS_DF_COLS_TO_DESCRIBE = [
     "video_duration",
     "show_cnt",
     "show_user_num",
@@ -83,16 +83,16 @@ items_df_cols_to_describe = [
 
 # Dropping
 
-interactions_df_cols_to_drop = ["date", "timestamp"]
+INTERACTIONS_DF_COLS_TO_DROP = ["date", "timestamp"]
 
-users_df_cols_to_drop = [
+USERS_DF_COLS_TO_DROP = [
     "follow_user_num_range",
     "fans_user_num_range",
     "friend_user_num_range",
     "register_days_range",
 ]
 
-items_df_cols_to_drop = [
+ITEMS_DF_COLS_TO_DROP = [
     "date",
     "author_id",
     "upload_type",
@@ -123,7 +123,7 @@ items_df_cols_to_drop = [
     "cancel_collect_cnt",
 ]
 
-items_agg_dict = {
+ITEMS_AGG_DICT = {
     # Metadata (constant per video)
     "video_type": safe_mode,
     "upload_dt": safe_mode,
