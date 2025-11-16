@@ -81,6 +81,8 @@ ITEMS_DF_COLS_TO_DESCRIBE = [
     "cancel_collect_user_num",
 ]
 
+# Mapping
+
 # Dropping
 
 INTERACTIONS_DF_COLS_TO_DROP = ["date", "timestamp"]
@@ -96,6 +98,7 @@ ITEMS_DF_COLS_TO_DROP = [
     "date",
     "author_id",
     "upload_type",
+    "video_duration",
     "video_width",
     "video_height",
     "music_id",
@@ -126,9 +129,8 @@ ITEMS_DF_COLS_TO_DROP = [
 ITEMS_AGG_DICT = {
     # Metadata (constant per video)
     "video_type": safe_mode,
-    "upload_dt": safe_mode,
     "visible_status": safe_mode,
-    "video_duration_item": "mean",
+    "upload_dt": safe_mode,
     # Exposure counts
     "show_cnt": "sum",
     "play_cnt": "sum",
@@ -159,18 +161,103 @@ ITEMS_AGG_DICT = {
     "cancel_collect_user_num": "mean",
 }
 
+IRRELEVANT_COLS = [
+    "datetime",
+    "user_id",
+    "video_id",
+    "video_type",
+    "upload_dt",
+    "visible_status",
+]
+
+LEAKAGE_COLS = [
+    "play_duration",
+    "watch_ratio",
+]
+
 # ============================================================
 # Modeling
 # ============================================================
 
-# TODO: Complete list
-# Currently at datetime
-items_numerical_features = [
-    "play_duration",
+DATA_DENSITIES = [0.9, 0.7, 0.5, 0.3, 0.1]
+
+MODELING_NOMINAL_COLS = []
+
+MODELING_ORDINAL_COLS = {
+    "user_active_degree": ["UNKNOWN", "middle_active", "high_active", "full_active"],
+}
+
+MODELING_NUMERICAL_COLS = [
     "video_duration_interaction",
+    "follow_user_num_user",
+    "fans_user_num",
+    "friend_user_num",
+    "register_days",
+    "show_cnt",
+    "play_cnt",
+    "double_click_cnt",
+    "play_progress",
+    "comment_stay_duration",
+    "show_user_num",
+    "play_user_num",
+    "complete_play_user_num",
+    "valid_play_user_num",
+    "long_time_play_user_num",
+    "short_time_play_user_num",
+    "like_user_num",
+    "cancel_like_user_num",
+    "comment_user_num",
+    "reply_comment_cnt",
+    "delete_comment_user_num",
+    "comment_like_user_num",
+    "follow_user_num_item",
+    "cancel_follow_user_num",
+    "share_user_num",
+    "download_user_num",
+    "report_user_num",
+    "reduce_similar_user_num",
+    "collect_user_num",
+    "cancel_collect_user_num",
+    "days_since_upload",
+    "play_rate",
+    "share_rate",
+    "download_rate",
+    "report_rate",
+    "reduce_similar_rate",
 ]
 
-items_categorical_features = []
+MODELING_BOOL_COLS = [
+    "is_lowactive_period",
+    "is_live_streamer",
+    "is_video_author",
+]
+
+MODELING_ENCRYPTED_COLS = [
+    "onehot_feat0",
+    "onehot_feat1",
+    "onehot_feat2",
+    "onehot_feat3",
+    "onehot_feat4",
+    "onehot_feat5",
+    "onehot_feat6",
+    "onehot_feat7",
+    "onehot_feat8",
+    "onehot_feat9",
+    "onehot_feat10",
+    "onehot_feat11",
+    "onehot_feat12",
+    "onehot_feat13",
+    "onehot_feat14",
+    "onehot_feat15",
+    "onehot_feat16",
+    "onehot_feat17",
+]
+
+TARGET_COL = "like"
+
+# ============================================================
+# Invoke
+# ============================================================
 
 set_seed()
 
