@@ -1,6 +1,6 @@
 # Miscellaneous
 data/*.csv
-data/*.parquet
+data/**/*.parquet
 NOTES.md
 
 # Byte-compiled / optimized / DLL files
