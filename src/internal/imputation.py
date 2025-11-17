@@ -2,8 +2,6 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import IterativeImputer, SimpleImputer
 from sklearn.linear_model import LogisticRegression
 
-from src.internal.config import RANDOM_SEED
-
 
 def simple_imputer():
     return SimpleImputer(strategy="most_frequent")
@@ -13,6 +11,8 @@ def mice_logreg_imputer():
     """
     MICE using LogisticRegression.
     """
+    from src.internal.config import RANDOM_SEED
+
     return IterativeImputer(
         estimator=LogisticRegression(
             max_iter=100,  # reduced for speed
@@ -29,6 +29,8 @@ def mice_rf_imputer():
     """
     MICE using RandomForest.
     """
+    from src.internal.config import RANDOM_SEED
+
     return IterativeImputer(
         estimator=RandomForestClassifier(
             n_estimators=20,  # small forest to avoid heavy compute
