@@ -85,7 +85,7 @@ def main():
     # purpose = fmdata, playby: AOO, AOO_valid, are for sample training data and validation data.
 
     for alpha in [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]:
-        for i in range(10):
+        for i in range(1):
 
             cfg.select_sample(alpha=alpha)
             cfg.init_misc()

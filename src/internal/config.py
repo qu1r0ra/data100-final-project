@@ -4,6 +4,7 @@ Defines shared paths, constants, and helper functions for
 all notebooks and modules made by the authors.
 """
 
+import os
 import random
 from pathlib import Path
 
@@ -20,6 +21,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_ROOT / "data"
 NOTEBOOKS_DIR = PROJECT_ROOT / "notebooks"
 SRC_DIR = PROJECT_ROOT / "src"
+
+MASKED_DIR = DATA_DIR / "masked"
+IMPUTED_DIR = DATA_DIR / "imputed"
+MODELS_DIR = DATA_DIR / "models"
+RESULTS_DIR = DATA_DIR / "results"
+
+DATA_DIRS = [MASKED_DIR, IMPUTED_DIR, MODELS_DIR, RESULTS_DIR]
 
 # ============================================================
 # Reproducibility
@@ -40,12 +48,12 @@ def set_seed(seed: int = RANDOM_SEED):
 
 # Describing
 
-interactions_df_cols_to_describe = [
+INTERACTIONS_DF_COLS_TO_DESCRIBE = [
     "play_duration",
     "video_duration",
 ]
 
-users_df_cols_to_describe = [
+USERS_DF_COLS_TO_DESCRIBE = [
     "is_lowactive_period",
     "follow_user_num",
     "fans_user_num",
@@ -53,7 +61,7 @@ users_df_cols_to_describe = [
     "register_days",
 ]
 
-items_df_cols_to_describe = [
+ITEMS_DF_COLS_TO_DESCRIBE = [
     "video_duration",
     "show_cnt",
     "show_user_num",
@@ -81,21 +89,24 @@ items_df_cols_to_describe = [
     "cancel_collect_user_num",
 ]
 
+# Mapping
+
 # Dropping
 
-interactions_df_cols_to_drop = ["date", "timestamp"]
+INTERACTIONS_DF_COLS_TO_DROP = ["date", "timestamp"]
 
-users_df_cols_to_drop = [
+USERS_DF_COLS_TO_DROP = [
     "follow_user_num_range",
     "fans_user_num_range",
     "friend_user_num_range",
     "register_days_range",
 ]
 
-items_df_cols_to_drop = [
+ITEMS_DF_COLS_TO_DROP = [
     "date",
     "author_id",
     "upload_type",
+    "video_duration",
     "video_width",
     "video_height",
     "music_id",
@@ -123,12 +134,11 @@ items_df_cols_to_drop = [
     "cancel_collect_cnt",
 ]
 
-items_agg_dict = {
+ITEMS_AGG_DICT = {
     # Metadata (constant per video)
     "video_type": safe_mode,
-    "upload_dt": safe_mode,
     "visible_status": safe_mode,
-    "video_duration_item": "mean",
+    "upload_dt": safe_mode,
     # Exposure counts
     "show_cnt": "sum",
     "play_cnt": "sum",
@@ -159,19 +169,109 @@ items_agg_dict = {
     "cancel_collect_user_num": "mean",
 }
 
-# ============================================================
-# Modeling
-# ============================================================
-
-# TODO: Complete list
-# Currently at datetime
-items_numerical_features = [
-    "play_duration",
-    "video_duration_interaction",
+IRRELEVANT_COLS = [
+    "datetime",
+    "user_id",
+    "video_id",
+    "video_type",
+    "upload_dt",
+    "visible_status",
 ]
 
-items_categorical_features = []
+LEAKAGE_COLS = [
+    "play_duration",
+    "watch_ratio",
+]
+
+# ============================================================
+# Imputation and Modeling
+# ============================================================
+
+DATA_DENSITIES = [0.9, 0.7, 0.5, 0.3, 0.1]
+
+MODELING_NOMINAL_COLS = []
+
+MODELING_ORDINAL_COLS = {
+    "user_active_degree": ["UNKNOWN", "middle_active", "high_active", "full_active"],
+}
+
+MODELING_NUMERICAL_COLS = [
+    "video_duration_interaction",
+    "follow_user_num_user",
+    "fans_user_num",
+    "friend_user_num",
+    "register_days",
+    "show_cnt",
+    "play_cnt",
+    "double_click_cnt",
+    "play_progress",
+    "comment_stay_duration",
+    "show_user_num",
+    "play_user_num",
+    "complete_play_user_num",
+    "valid_play_user_num",
+    "long_time_play_user_num",
+    "short_time_play_user_num",
+    "like_user_num",
+    "cancel_like_user_num",
+    "comment_user_num",
+    "reply_comment_cnt",
+    "delete_comment_user_num",
+    "comment_like_user_num",
+    "follow_user_num_item",
+    "cancel_follow_user_num",
+    "share_user_num",
+    "download_user_num",
+    "report_user_num",
+    "reduce_similar_user_num",
+    "collect_user_num",
+    "cancel_collect_user_num",
+    "days_since_upload",
+    "play_rate",
+    "share_rate",
+    "download_rate",
+    "report_rate",
+    "reduce_similar_rate",
+]
+
+MODELING_BOOL_COLS = [
+    "is_lowactive_period",
+    "is_live_streamer",
+    "is_video_author",
+]
+
+MODELING_ENCRYPTED_COLS = [
+    "onehot_feat0",
+    "onehot_feat1",
+    "onehot_feat2",
+    "onehot_feat3",
+    "onehot_feat4",
+    "onehot_feat5",
+    "onehot_feat6",
+    "onehot_feat7",
+    "onehot_feat8",
+    "onehot_feat9",
+    "onehot_feat10",
+    "onehot_feat11",
+    "onehot_feat12",
+    "onehot_feat13",
+    "onehot_feat14",
+    "onehot_feat15",
+    "onehot_feat16",
+    "onehot_feat17",
+]
+
+TARGET_COL = "like"
+
+# ============================================================
+# Initialization
+# ============================================================
 
 set_seed()
 
-print("[CONFIG] Random seed set.")
+print("[CONFIG] Random seed initialized.")
+
+for data_dir in DATA_DIRS:
+    os.makedirs(data_dir, exist_ok=True)
+
+print("[CONFIG] Data directories initialized.")
