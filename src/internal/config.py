@@ -9,7 +9,13 @@ import random
 from pathlib import Path
 
 import numpy as np
+from sklearn.experimental import enable_iterative_imputer
 
+from src.internal.imputation import (
+    mice_logreg_imputer,
+    mice_rf_imputer,
+    simple_imputer,
+)
 from src.internal.utils import safe_mode
 
 # ============================================================
@@ -262,6 +268,12 @@ MODELING_ENCRYPTED_COLS = [
 ]
 
 TARGET_COL = "like"
+
+IMPUTERS = {
+    "simple": simple_imputer(),
+    "mice_logreg": mice_logreg_imputer(),
+    "mice_rf": mice_rf_imputer(),
+}
 
 # ============================================================
 # Initialization
