@@ -2,6 +2,7 @@
 data/*.csv
 data/**/*.parquet
 NOTES.md
+notebooks/internal/99_Experiments.ipynb
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
