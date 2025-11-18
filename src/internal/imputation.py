@@ -1,45 +1,53 @@
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import IterativeImputer, SimpleImputer
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import Ridge
 
 
 def simple_imputer():
+    """Baseline: mode imputation for the binary target."""
     return SimpleImputer(strategy="most_frequent")
 
 
-def mice_logreg_imputer():
+def mice_ridge_imputer():
     """
-    MICE using LogisticRegression.
+    MICE using Ridge regression (continuous imputation).
+    - Produces continuous predictions which are closer to 'true' MICE behavior.
+    - Stable and fast on large datasets.
     """
     from src.internal.config import RANDOM_SEED
 
+    ridge = Ridge(alpha=1.0, random_state=RANDOM_SEED)
+
     return IterativeImputer(
-        estimator=LogisticRegression(
-            max_iter=100,  # reduced for speed
-            solver="saga",  # scalable + handles multinomial
-            n_jobs=-1,
-        ),
-        max_iter=3,  # fewer MICE iterations for efficiency
+        estimator=ridge,
+        max_iter=5,  # reasonable number of MICE cycles
         random_state=RANDOM_SEED,
-        skip_complete=True,  # skips columns without missing values
+        skip_complete=True,  # only impute columns that actually have missing values
+        sample_posterior=False,  # deterministic for reproducibility
     )
 
 
 def mice_rf_imputer():
     """
-    MICE using RandomForest.
+    MICE using RandomForestClassifier inside IterativeImputer.
+    - Nonlinear imputer that can recover complex patterns.
+    - We keep it as a classifier because RF handles the heavy lifting well.
     """
     from src.internal.config import RANDOM_SEED
 
+    rf = RandomForestClassifier(
+        n_estimators=20,  # small forest because MICE fits repeatedly
+        max_depth=10,  # shallow for speed & generalization
+        min_samples_leaf=10,  # smoother predictions
+        bootstrap=False,  # small speed/memory win
+        n_jobs=-1,
+        random_state=RANDOM_SEED,
+    )
+
     return IterativeImputer(
-        estimator=RandomForestClassifier(
-            n_estimators=20,  # small forest to avoid heavy compute
-            max_depth=8,  # shallow trees for speed
-            min_samples_leaf=5,  # faster & smoother splits
-            n_jobs=-1,
-            random_state=RANDOM_SEED,
-        ),
-        max_iter=3,
+        estimator=rf,
+        max_iter=5,
         random_state=RANDOM_SEED,
         skip_complete=True,
+        sample_posterior=False,
     )
