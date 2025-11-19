@@ -9,13 +9,7 @@ import random
 from pathlib import Path
 
 import numpy as np
-from sklearn.experimental import enable_iterative_imputer
 
-from src.internal.imputation import (
-    mice_rf_imputer,
-    mice_ridge_imputer,
-    simple_imputer,
-)
 from src.internal.utils import safe_mode
 
 # ============================================================
@@ -30,10 +24,9 @@ SRC_DIR = PROJECT_ROOT / "src"
 
 MASKED_DIR = DATA_DIR / "masked"
 IMPUTED_DIR = DATA_DIR / "imputed"
-MODELS_DIR = DATA_DIR / "models"
 RESULTS_DIR = DATA_DIR / "results"
 
-DATA_DIRS = [MASKED_DIR, IMPUTED_DIR, MODELS_DIR, RESULTS_DIR]
+DATA_DIRS = [MASKED_DIR, IMPUTED_DIR, RESULTS_DIR]
 
 # ============================================================
 # Reproducibility
@@ -94,8 +87,6 @@ ITEMS_DF_COLS_TO_DESCRIBE = [
     "reduce_similar_user_num",
     "cancel_collect_user_num",
 ]
-
-# Mapping
 
 # Dropping
 
@@ -186,7 +177,8 @@ IRRELEVANT_COLS = [
 
 LEAKAGE_COLS = [
     "play_duration",
-    "watch_ratio",
+    # "watch_ratio",
+    "like",
 ]
 
 # ============================================================
@@ -267,7 +259,7 @@ MODELING_ENCRYPTED_COLS = [
     "onehot_feat17",
 ]
 
-TARGET_COL = "like"
+TARGET_COL = "watch_ratio"
 
 # ============================================================
 # Initialization
