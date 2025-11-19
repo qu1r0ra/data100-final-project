@@ -12,16 +12,19 @@
   - [1.1. Attribution](#11-attribution)
 - [2. Overview](#2-overview)
 - [3. Methodology](#3-methodology)
-  - [Data Preparation](#data-preparation)
-  - [Simulating Data Sparsity](#simulating-data-sparsity)
-  - [Imputation Strategies](#imputation-strategies)
-  - [Model Training](#model-training)
-  - [Evaluation](#evaluation)
-- [3. Reproducing our Results](#3-reproducing-our-results)
-  - [3.1. Prerequisites](#31-prerequisites)
-  - [3.2. Running](#32-running)
-- [4. References](#4-references)
-- [5. Contributions](#5-contributions)
+  - [3.1. Data Preparation](#31-data-preparation)
+  - [3.2. Simulating Data Sparsity](#32-simulating-data-sparsity)
+  - [3.3. Imputation Strategies](#33-imputation-strategies)
+    - [3.3.1. Baselines](#331-baselines)
+    - [3.3.2. Linear MICE](#332-linear-mice)
+    - [3.3.3. Nonlinear MICE](#333-nonlinear-mice)
+  - [3.4. Evaluation](#34-evaluation)
+    - [3.4.1. Metrics](#341-metrics)
+- [4. Reproducing our Results](#4-reproducing-our-results)
+  - [4.1. Prerequisites](#41-prerequisites)
+  - [4.2. Running](#42-running)
+- [5. References](#5-references)
+- [6. Contributions](#6-contributions)
 
 ## 1. License
 
@@ -45,83 +48,147 @@ Various scripts and notebooks in this repository are reproduced or adapted from 
 
 ## 2. Overview
 
-This study evaluates the effects of data sparsity and imputation strategies on binary engagement prediction within the KuaiRec fully observed recommendation dataset. We focus specifically on imputing missing user–item interaction labels (“like”) under simulated sparsity conditions, and measuring how these imputations influence downstream predictive performance.
+This study investigates **how data sparsity affects the recovery of continuous user–item interaction signals** within the KuaiRec fully-observed dataset.
+
+Unlike typical work focusing on binary engagement labels (e.g., deriving `like`, a binarized indicator for whether users like an item), we shift to imputing the continuous `watch_ratio`, a richer indicator for user engagement.
+
+We simulate various sparsity levels by masking fractions of the `watch_ratio` column and compare multiple imputation methods (from simple baselines like mean and median to MICE with linear and nonlinear estimators) on their ability to reconstruct missing values.
 
 ```mermaid
 flowchart TD
-    A[Fully Observed Dataset] --> B[Drop Leakage Columns]
-    B --> C["Preprocessing<br/>One-Hot Encoding + Standardization"]
-    C --> D[Mask Target like]
-    D --> E1[Simple Imputer]
-    D --> E2[KNN Imputer]
-    D --> E3[MICE LogReg]
-    D --> E4[MICE Random Forest]
-    E1 --> F1[Imputed Dataset 1]
-    E2 --> F2[Imputed Dataset 2]
-    E3 --> F3[Imputed Dataset 3]
-    E4 --> F4[Imputed Dataset 4]
-    F1 --> G1[Train Logistic Regression]
-    F2 --> G2[Train Logistic Regression]
-    F3 --> G3[Train Logistic Regression]
-    F4 --> G4[Train Logistic Regression]
-    G1 --> H[Evaluate on Masked Rows]
-    G2 --> H
-    G3 --> H
-    G4 --> H
-    H --> I["Compare Imputers<br/>Accuracy, F1, ROC-AUC"]
+    A[Fully Observed Dataset] --> B[Remove Leakage Columns<br/>play_duration, etc.]
+    B --> C[Preprocessing<br/>One-Hot Encoding + Standardization]
+    C --> D[Mask watch_ratio at Various Densities]
+    D --> E1[Mean Imputer]
+    D --> E2[Median Imputer]
+    D --> E3[MICE Ridge]
+    D --> E4[MICE ElasticNet]
+    D --> E5[MICE Random Forest]
+    D --> E6[MICE Gradient Boosting]
+    E1 --> F1[Imputed watch_ratio]
+    E2 --> F2[Imputed watch_ratio]
+    E3 --> F3[Imputed watch_ratio]
+    E4 --> F4[Imputed watch_ratio]
+    E5 --> F5[Imputed watch_ratio]
+    E6 --> F6[Imputed watch_ratio]
+    F1 --> G[Evaluate on Masked Rows]
+    F2 --> G
+    F3 --> G
+    F4 --> G
+    F5 --> G
+    F6 --> G
+    G --> H[Compare RMSE / MAE Across Densities]
 ```
 
 ## 3. Methodology
 
-### Data Preparation
+### 3.1. Data Preparation
 
-The raw interaction dataset contains user metadata, item metadata, aggregated content statistics, engineered rate features, and interaction-specific behavioral attributes. To prevent target leakage, interaction-derived variables were excluded from modeling, including `play_duration`, `watch_ratio`, and `video_duration_interaction`. The remaining fields were retained as predictive features, reflecting platform-level knowledge available even when a user has not interacted with a specific item.
+The raw interaction logs include user metadata, item metadata, engineered rate features, and aggregated content statistics. To avoid target leakage, all interaction-derived fields that directly encode user behavior, such as:
 
-Categorical variables were encoded using one-hot encoding, while numerical variables were standardized using z-score normalization. Unique identifiers (`user_id`, `video_id`) were removed due to their non-informative, high-cardinality nature.
+- `play_duration`
+- `watch_ratio`
+- `video_duration_interaction`
 
-### Simulating Data Sparsity
+were removed before training the imputers.
 
-To model incomplete user–item interactions, we randomly masked a fixed percentage of the like column. Masking was applied only to the target variable, and all other metadata remained intact. Ground-truth values for masked rows were stored to enable evaluation of imputation accuracy.
+The remaining metadata reflects information the system would realistically know about a user and a video even without an interaction.
 
-### Imputation Strategies
+**Preprocessing steps:**
 
-Four computationally feasible imputation approaches were assessed:
+- One-hot encoding for categorical variables
+- Standardization (z-scores) for numerical columns
+- Removal of high-cardinality identifiers (`user_id`, `video_id`)
 
-1. `Mode Imputation` – A simple baseline replacing missing labels with the most frequent class.
+This yields a clean feature matrix suitable for imputation.
 
-2. `k-Nearest Neighbors (KNN)` – Imputation based on similarity in feature space using Euclidean distance.
+### 3.2. Simulating Data Sparsity
 
-3. `Multivariate Imputation by Chained Equations (MICE) with Logistic Regression` – A model-based iterative approach treating the binary label as the target of a logistic regression classifier during imputation.
+To study performance under incomplete observations, we generate datasets at multiple densities (e.g., 90%, 70%, 50%, 30%, 10%) by:
 
-4. `MICE with Random Forests` – A nonlinear ensemble-based variant of MICE capable of modeling complex feature interactions.
+1. Randomly selecting a percentage of observations.
+2. Masking only their `watch_ratio` values.
+3. Saving a boolean mask that marks which entries were removed.
+4. Preserving all other metadata.
 
-Each strategy generated a fully imputed dataset.
+This creates controlled scenarios for testing imputation quality.
 
-### Model Training
+### 3.3. Imputation Strategies
 
-For each imputed dataset, a logistic regression classifier was trained to predict like from the feature matrix. All models used identical preprocessed inputs to ensure fair comparison.
+We evaluate a practical set of imputation techniques that balance statistical rigor and computational feasibility on a multi-million-row dataset.
 
-### Evaluation
+#### 3.3.1. Baselines
 
-Performance was evaluated exclusively on rows originally masked, using stored ground-truth labels. Metrics included _accuracy_, _precision_, _recall_, _F1-score_, and _ROC-AUC_. This evaluation design enables comparison of imputation strategies in terms of their impact on downstream predictive accuracy.
+1. **Mean Imputation** — Fastest, but heavily biased.
+2. **Median Imputation** — More robust to skewed distributions.
 
-Results across imputers and sparsity levels provide insight into the stability of each imputation method and its suitability for recommender-system evaluation under realistic sparsity conditions.
+#### 3.3.2. Linear MICE
 
-## 3. Reproducing our Results
+1. **MICE + Ridge Regression** — Stable, low-variance, scalable.
+2. **MICE + ElasticNet** — L1+L2 regularization; handles sparsity patterns well.
 
-### 3.1. Prerequisites
+#### 3.3.3. Nonlinear MICE
 
-> [fill up]
+1. **MICE + RandomForestRegressor** — Captures complex interactions; slowest.
+2. **MICE + HistGradientBoostingRegressor** — Fast, expressive, highly scalable.
 
-### 3.2. Running
+### 3.4. Evaluation
 
-> [fill up]
+Evaluation is performed only on masked rows, comparing imputed values to the ground truth.
 
-## 4. References
+#### 3.4.1. Metrics
 
-> [fill up]
+1. Root Mean Squared Error (**RMSE**)
+2. Mean Absolute Error (**MAE**)
+3. **R²**
 
-## 5. Contributions
+By examining performance across sparsity levels, we identify which imputers degrade gracefully under extreme data loss and which fail.
+
+This setup directly reflects real-world recommendation environments where missing interactions must be estimated before training any ranking model.
+
+## 4. Reproducing our Results
+
+### 4.1. Prerequisites
+
+To reproduce our results, you will need the following installed:
+
+1. **Git:** Used to clone this repository.
+
+2. **Python:** We require Python 3.11.x for this project. See <https://www.python.org/downloads/> for the latest Python 3.11 release and install it.
+
+3. **uv:** The dependency manager we used. Install it by following the instructions at <https://docs.astral.sh/uv/getting-started/installation/>.
+
+### 4.2. Running
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://gitlab.com/data100-dev-team/data100-final-project
+   ```
+
+2. Navigate to the project root and install all required dependencies:
+
+   ```bash
+   uv sync
+   ```
+
+3. Run through the ff. notebooks in `notebooks/internal` in the order listed below:
+
+   1. `01_Preprocessing.ipynb`
+   2. `02_Imputation.ipynb`
+   3. `03_Evaluation.ipynb`
+
+   Notes
+
+   - When running a notebook, select `.venv` in root as the kernel.
+   - More instructions can be found in each notebook.
+   - You do not need to run notebooks that are not listed above as they are either experimental or deprecated.
+
+## 5. References
+
+- Gao, C., et al. (2022). "KuaiRec: A Fully-Observed Dataset and Insights for Evaluating Recommender Systems."
+
+## 6. Contributions
 
 This study was conducted by the following students of De La Salle University in partial fulfillment of the Introduction to Data Science (DATA100) class:
 
@@ -136,7 +203,7 @@ This study was conducted by the following students of De La Salle University in 
 [badge-python]: https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=fff
 [cc-by-sa]: https://creativecommons.org/licenses/by-sa/4.0/
 [cc-by-sa-shield]: https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg
-[gitlab-cj]: https://gitlab.com/josh_abuyuan
+[gitlab-cj]: https://gitlab.com/qu1r0ra
 [gitlab-josh]: https://gitlab.com/josh_abuyuan
 [gitlab-louis]: https://gitlab.com/la_ardeta
 [gitlab-nicole]: https://gitlab.com/claudine_mendoza
@@ -144,4 +211,4 @@ This study was conducted by the following students of De La Salle University in 
 [kuairec-main-github]: https://github.com/chongminggao/KuaiRec
 [kuairec-paper]: https://arxiv.org/abs/2202.10842
 [kuairec-website]: https://kuairec.com/
-[title-image]: ./readme/title.jpg
+[title-image]: ./readme/title.png

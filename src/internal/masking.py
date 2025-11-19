@@ -10,9 +10,12 @@ def mask_target(df: pd.DataFrame, missing_rate: float, random_state: int = RANDO
     df = df.copy()
     np.random.seed(random_state)
 
-    mask_idx = np.random.choice(
-        df.index, size=int(missing_rate * len(df)), replace=False
-    )
+    n = len(df)
+    mask_positions = np.random.choice(n, size=int(missing_rate * n), replace=False)
 
-    df.loc[mask_idx, TARGET_COL] = np.nan
-    return df, mask_idx
+    mask_bool = np.zeros(n, dtype=bool)
+    mask_bool[mask_positions] = True
+
+    df.loc[mask_bool, TARGET_COL] = np.nan
+
+    return df, mask_bool
