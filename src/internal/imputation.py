@@ -3,6 +3,7 @@
 # ============================================================
 
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
+from sklearn.experimental import enable_iterative_imputer
 from sklearn.impute import IterativeImputer, SimpleImputer
 from sklearn.linear_model import ElasticNet, Ridge
 
