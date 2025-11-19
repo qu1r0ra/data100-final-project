@@ -1,13 +1,15 @@
-# NOTE: This has been set aside given our switch to predicting watch_ratio (continuous) instead of like (binarized; derived).
+# NOTE:
+# This has been set aside given our switch to predicting watch_ratio (continuous)
+# instead of like (binarized; derived).
 
 from dataclasses import dataclass
-from typing import Optional, List
+
 import pandas as pd
 from sklearn.metrics import (
     accuracy_score,
+    f1_score,
     precision_score,
     recall_score,
-    f1_score,
     roc_auc_score,
 )
 
@@ -21,16 +23,16 @@ class PredictionMetrics:
     precision: float
     recall: float
     f1: float
-    roc_auc: Optional[float]
+    roc_auc: float | None
 
 
 def get_prediction_metrics(
     imputer_name: str,
     data_density: float,
-    y_true: List[int],
-    y_pred: List[float],
-    mask_idx: List[bool] | pd.Series,
-    y_prob: Optional[List[float]] = None,
+    y_true: list[int],
+    y_pred: list[float],
+    mask_idx: list[bool] | pd.Series,
+    y_prob: list[float] | None = None,
 ) -> PredictionMetrics:
     """
     Compute evaluation metrics for imputations.

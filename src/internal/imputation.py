@@ -2,11 +2,9 @@
 #   IMPUTATION METHODS FOR CONTINUOUS watch_ratio
 # ============================================================
 
-from sklearn.impute import SimpleImputer, IterativeImputer
-from sklearn.linear_model import Ridge, ElasticNet
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.ensemble import HistGradientBoostingRegressor
-
+from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
+from sklearn.impute import IterativeImputer, SimpleImputer
+from sklearn.linear_model import ElasticNet, Ridge
 
 # ============================================================
 #   BASELINES: MEAN + MEDIAN

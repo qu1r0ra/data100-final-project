@@ -1,7 +1,8 @@
+import math
 from dataclasses import dataclass
+
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-import math
 
 
 @dataclass
