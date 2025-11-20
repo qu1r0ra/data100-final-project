@@ -177,6 +177,7 @@ To reproduce our results, you will need the following installed:
    1. `01_Preprocessing.ipynb`
    2. `02_Imputation.ipynb`
    3. `03_Evaluation.ipynb`
+   4. `04_Visualization.ipynb`
 
    Notes
 
