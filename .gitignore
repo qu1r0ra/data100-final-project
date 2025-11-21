@@ -1,6 +1,9 @@
-# Miscellaneous
+# Data
 data/*.csv
 data/**/*.parquet
+data/results/pairwise_imputations.csv
+
+# Miscellaneous
 NOTES.md
 notebooks/internal/99_Experiments.ipynb
 
