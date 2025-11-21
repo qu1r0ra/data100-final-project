@@ -33,8 +33,6 @@ def parse_results_file(path: Path) -> dict[str, float | None] | None:
     sr10 = PATTERN_SR10.search(text)
     sr5 = PATTERN_SR5.search(text)
 
-    print(f"{avg_turns=}{sr15=}{sr10=}{sr5=}")
-
     return {
         "average_turns": float(avg_turns.group(1)) if avg_turns else None,
         "sr15": float(sr15.group(1)) if sr15 else None,
@@ -62,7 +60,7 @@ for setting_dir in ["Multi_target", "Single_target"]:
         for density in STUDY_DATA_DENSITIES:
             filename = f"final_results_{density}.txt"
             filepath = folder / filename
-            print(filepath)
+            # print(filepath)
 
             parsed = parse_results_file(filepath)
 
