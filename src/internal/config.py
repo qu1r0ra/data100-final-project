@@ -185,6 +185,8 @@ LEAKAGE_COLS = [
 # Imputation and Modeling
 # ============================================================
 
+STUDY_DATA_DENSITIES = np.arange(0.1, 1.1, 0.1).round(1)
+
 DATA_DENSITIES = [0.9, 0.7, 0.5, 0.3, 0.1]
 
 MODELING_NOMINAL_COLS = []
