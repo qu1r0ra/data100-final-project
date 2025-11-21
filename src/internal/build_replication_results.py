@@ -12,7 +12,7 @@ from src.internal.config import (
 
 EXTERNAL_SCRIPTS_DIR = SRC_DIR / "external"
 
-OUTPUT_PATH = RESULTS_DIR / "replication_results.csv"
+OUTPUT_PATH = RESULTS_DIR / "replication_results.parquet"
 
 # Regex patterns for parsing the .txt file contents
 PATTERN_AVG_TURNS = re.compile(r"average_turn\s*=\s*([0-9.+-eE]+)")
@@ -80,6 +80,6 @@ for setting_dir in ["Multi_target", "Single_target"]:
             )
 
 results_df = pd.DataFrame(results)
-results_df.to_csv(OUTPUT_PATH, index=False)
+results_df.to_parquet(OUTPUT_PATH, index=False)
 
 print(f"Built and saved replication results: {OUTPUT_PATH}")
