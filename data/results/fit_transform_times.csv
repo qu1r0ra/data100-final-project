@@ -1,4 +1,4 @@
-imputer_name,density,fit_transform_time
+imputer,density,fit_transform_time
 simple_mean,0.9,7.1323254108428955
 simple_mean,0.7,5.618070363998413
 simple_mean,0.5,5.78631329536438
