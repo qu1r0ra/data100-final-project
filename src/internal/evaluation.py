@@ -8,6 +8,7 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 @dataclass
 class PredictionMetrics:
     imputer_name: str
+    condition: str
     data_density: float
     n_masked: int
     mae: float
@@ -17,6 +18,7 @@ class PredictionMetrics:
 
 def get_prediction_metrics(
     imputer_name: str,
+    condition: str,
     data_density: float,
     y_true: list[float],
     y_pred: list[float],
@@ -40,6 +42,7 @@ def get_prediction_metrics(
 
     return PredictionMetrics(
         imputer_name=imputer_name,
+        condition=condition,
         data_density=data_density,
         n_masked=len(y_true_masked),
         mae=mae,
