@@ -19,3 +19,36 @@ def mask_target(df: pd.DataFrame, missing_rate: float, random_state: int = RANDO
     df.loc[mask_bool, TARGET_COL] = np.nan
 
     return df, mask_bool
+
+
+def mcar_mask_columns(
+    df: pd.DataFrame, cols: list[str], frac: float, seed: int = RANDOM_SEED
+) -> pd.DataFrame:
+    """
+    MCAR mask for selected columns (independent per column).
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+    cols : list[str]
+    frac : float
+        Fraction of rows to mask (0.10 = mask 10%).
+    seed : int
+        Random seed for reproducible masking.
+    """
+    rng = np.random.default_rng(seed)
+    df = df.copy()
+
+    n = len(df)
+    k = int(frac * n)
+
+    if k == 0:
+        return df
+
+    idx = np.arange(n)
+
+    for c in cols:
+        mask_idx = rng.choice(idx, size=k, replace=False)
+        df.loc[mask_idx, c] = np.nan
+
+    return df

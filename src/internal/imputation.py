@@ -153,6 +153,6 @@ IMPUTERS = {
     "simple_median": simple_median_imputer(),
     "mice_ridge": mice_ridge_imputer(),
     "mice_elasticnet": mice_elasticnet_imputer(),
-    "mice_rf": mice_rf_imputer(),
+    # "mice_rf": mice_rf_imputer(),
     "mice_gbm": mice_gbm_imputer(),
 }
