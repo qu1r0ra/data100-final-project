@@ -28,7 +28,7 @@ def build_preprocessor():
 
     for col, ordered_vals in MODELING_ORDINAL_COLS.items():
         enc = OrdinalEncoder(categories=[ordered_vals])
-        transformers.append((f"ord_{col}", enc, [col]))
+        transformers.append(("ordinal", enc, [col]))
 
     preprocessor = ColumnTransformer(
         transformers=transformers,

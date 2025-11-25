@@ -264,6 +264,63 @@ MODELING_ENCRYPTED_COLS = [
 TARGET_COL = "watch_ratio"
 
 # ============================================================
+# Experiment conditions
+# ============================================================
+
+CONDITIONS = {
+    "baseline": {"mask_frac": 0.0, "noise_sigma": 0.0},
+    "m10": {"mask_frac": 0.10, "noise_sigma": 0.0},
+    "n05": {"mask_frac": 0.0, "noise_sigma": 0.05},
+    "m10n05": {"mask_frac": 0.10, "noise_sigma": 0.05},
+}
+
+USER_BEHAVIOR_COLS = [
+    "numerical__follow_user_num_user",
+    "numerical__fans_user_num",
+    "numerical__friend_user_num",
+    "numerical__register_days",
+    "numerical__show_cnt",
+    "numerical__play_cnt",
+    "numerical__double_click_cnt",
+    "numerical__play_progress",
+    "numerical__comment_stay_duration",
+]
+
+VIDEO_AGG_STAT_COLS = [
+    "numerical__show_user_num",
+    "numerical__play_user_num",
+    "numerical__complete_play_user_num",
+    "numerical__valid_play_user_num",
+    "numerical__long_time_play_user_num",
+    "numerical__short_time_play_user_num",
+    "numerical__like_user_num",
+    "numerical__cancel_like_user_num",
+    "numerical__comment_user_num",
+    "numerical__reply_comment_cnt",
+    "numerical__delete_comment_user_num",
+    "numerical__comment_like_user_num",
+    "numerical__follow_user_num_item",
+    "numerical__cancel_follow_user_num",
+    "numerical__share_user_num",
+    "numerical__download_user_num",
+    "numerical__report_user_num",
+    "numerical__reduce_similar_user_num",
+    "numerical__collect_user_num",
+    "numerical__cancel_collect_user_num",
+]
+
+ITEM_TIMING_COLS = [
+    "numerical__days_since_upload",
+    "numerical__play_rate",
+    "numerical__share_rate",
+    "numerical__download_rate",
+    "numerical__report_rate",
+    "numerical__reduce_similar_rate",
+]
+
+COVARIATE_COLS = USER_BEHAVIOR_COLS + VIDEO_AGG_STAT_COLS + ITEM_TIMING_COLS
+
+# ============================================================
 # Initialization
 # ============================================================
 
