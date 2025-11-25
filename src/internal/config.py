@@ -26,9 +26,18 @@ MASKED_DIR = DATA_DIR / "masked"
 IMPUTED_DIR = DATA_DIR / "imputed"
 RESULTS_DIR = DATA_DIR / "results"
 
+REPRODUCTION_DIR = RESULTS_DIR / "reproduction"
 FIT_TRANSFORM_DIR = RESULTS_DIR / "fit_transform_times"
+METRIC_VS_DENSITY_DIR = RESULTS_DIR / "metric_vs_density"
 
-DATA_DIRS = [MASKED_DIR, IMPUTED_DIR, RESULTS_DIR, FIT_TRANSFORM_DIR]
+DATA_DIRS = [
+    MASKED_DIR,
+    IMPUTED_DIR,
+    RESULTS_DIR,
+    FIT_TRANSFORM_DIR,
+    METRIC_VS_DENSITY_DIR,
+    REPRODUCTION_DIR,
+]
 
 # ============================================================
 # Reproducibility
