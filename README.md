@@ -13,13 +13,14 @@
 - [2. Overview](#2-overview)
 - [3. Methodology](#3-methodology)
   - [3.1. Data Preparation](#31-data-preparation)
-  - [3.2. Simulating Data Sparsity](#32-simulating-data-sparsity)
-  - [3.3. Imputation Strategies](#33-imputation-strategies)
-    - [3.3.1. Baselines](#331-baselines)
-    - [3.3.2. Linear MICE](#332-linear-mice)
-    - [3.3.3. Nonlinear MICE](#333-nonlinear-mice)
-  - [3.4. Evaluation](#34-evaluation)
-    - [3.4.1. Metrics](#341-metrics)
+  - [3.2. Target Sparsity Simulation](#32-target-sparsity-simulation)
+  - [3.3. Covariate Degradation Conditions](#33-covariate-degradation-conditions)
+  - [3.4. Imputation Strategies](#34-imputation-strategies)
+    - [3.4.1. Baselines](#341-baselines)
+    - [3.4.2. Linear MICE](#342-linear-mice)
+    - [3.4.3. Nonlinear MICE](#343-nonlinear-mice)
+  - [3.5. Evaluation](#35-evaluation)
+    - [3.5.1. Metrics](#351-metrics)
 - [4. Reproducing our Results](#4-reproducing-our-results)
   - [4.1. Prerequisites](#41-prerequisites)
   - [4.2. Running](#42-running)
@@ -48,103 +49,156 @@ Various scripts and notebooks in this repository are reproduced or adapted from 
 
 ## 2. Overview
 
-This study investigates **how data sparsity affects the recovery of continuous user–item interaction signals** within the KuaiRec fully-observed dataset.
+This study examines **how data sparsity and covariate degradation affect the recovery of continuous user–item interaction signals** in the KuaiRec fully observed dataset.
+Unlike prior work that collapses engagement into binary labels (e.g., “like”), we impute the continuous **`watch_ratio`**, which captures richer behavioral intensity.
 
-Unlike typical work focusing on binary engagement labels (e.g., deriving `like`, a binarized indicator for whether users like an item), we shift to imputing the continuous `watch_ratio`, a richer indicator for user engagement.
+We simulate missingness along two axes:
 
-We simulate various sparsity levels by masking fractions of the `watch_ratio` column and compare multiple imputation methods (from simple baselines like mean and median to MICE with linear and nonlinear estimators) on their ability to reconstruct missing values.
+1. **Target sparsity** — masking `watch_ratio` at varying data densities (90%, 70%, 50%, 30%, 10%).
+2. **Covariate degradation conditions** — applying controlled corruption to the feature space:
+   - `baseline` — no perturbation
+   - `M10` — 10% MCAR masking of selected covariates
+   - `N05` — Gaussian noise (σ=0.05·SD) added to covariates
+   - `M10N05` — both covariate masking and noise
+
+We evaluate five imputation approaches across all densities × conditions:
+
+- **Mean Imputation**
+- **Median Imputation**
+- **MICE + Ridge Regression**
+- **MICE + ElasticNet**
+- **MICE + HistGradientBoostingRegressor (GBM)**
+
+(MICE–RandomForest was excluded due to an exceedingly slow runtime.)
 
 ```mermaid
 flowchart TD
-    A[Fully Observed Dataset] --> B[Remove Leakage Columns<br/>play_duration, etc.]
-    B --> C[Preprocessing<br/>One-Hot Encoding + Standardization]
-    C --> D[Mask watch_ratio at Various Densities]
-    D --> E1[Mean Imputer]
-    D --> E2[Median Imputer]
-    D --> E3[MICE Ridge]
-    D --> E4[MICE ElasticNet]
-    D --> E5[MICE Random Forest]
-    D --> E6[MICE Gradient Boosting]
-    E1 --> F1[Imputed watch_ratio]
-    E2 --> F2[Imputed watch_ratio]
-    E3 --> F3[Imputed watch_ratio]
-    E4 --> F4[Imputed watch_ratio]
-    E5 --> F5[Imputed watch_ratio]
-    E6 --> F6[Imputed watch_ratio]
-    F1 --> G[Evaluate on Masked Rows]
+
+    A[Fully Observed Dataset: Merging User, Item, User-Item Interaction Tables] --> B[Preprocessing: Removing Leakage and Unnecessary Columns, Standardization, One-Hot Encoding, etc.]
+
+    B --> D1[Simulate Data Density: 90%]
+    B --> D2[Simulate Data Density: 70%]
+    B --> D3[Simulate Data Density: 50%]
+    B --> D4[Simulate Data Density: 30%]
+    B --> D5[Simulate Data Density: 10%]
+
+    D1 --> E
+    D2 --> E
+    D3 --> E
+    D4 --> E
+    D5 --> E
+
+    E[Mask watch_ratio]
+
+    E --> F1[Apply Condition: Baseline]
+    E --> F2[Apply Condition: M10]
+    E --> F3[Apply Condition: N05]
+    E --> F4[Apply Condition: M10N05]
+
+    F1 --> G
     F2 --> G
     F3 --> G
     F4 --> G
-    F5 --> G
-    F6 --> G
-    G --> H[Compare RMSE / MAE Across Densities]
+
+    G[Apply varying degrees of covariate masking and Gaussian noise]
+
+    G --> H1[Impute: Mean]
+    G --> H2[Impute: Median]
+    G --> H3[Impute: MICE Ridge]
+    G --> H4[Impute: MICE ElasticNet]
+    G --> H5[Impute: MICE GBM]
+
+    H1 --> I
+    H2 --> I
+    H3 --> I
+    H4 --> I
+    H5 --> I
+
+    I[Fit imputer models and transform matrices] --> J[Evaluate on masked rows]
+
+    J --> K[Compute Metrics: MAE, RMSE, R²]
+
+    K --> L[Compare Metrics Across Densities × Conditions × Imputers]
 ```
 
 ## 3. Methodology
 
 ### 3.1. Data Preparation
 
-The raw interaction logs include user metadata, item metadata, engineered rate features, and aggregated content statistics. To avoid target leakage, all interaction-derived fields that directly encode user behavior, such as:
+The raw KuaiRec data includes user metadata, video metadata, engineered rate features, and aggregate statistics.
+
+To avoid leakage, all interaction-derived fields that directly encode the target signal were removed, including:
 
 - `play_duration`
 - `watch_ratio`
 - `video_duration_interaction`
 
-were removed before training the imputers.
-
-The remaining metadata reflects information the system would realistically know about a user and a video even without an interaction.
+The remaining metadata reflects information available to a recommender before any user engages with a video.
 
 **Preprocessing steps:**
 
 - One-hot encoding for categorical variables
-- Standardization (z-scores) for numerical columns
-- Removal of high-cardinality identifiers (`user_id`, `video_id`)
+- Standardization of numerical features (z-scores)
+- Removal of identifiers (`user_id`, `video_id`)
 
-This yields a clean feature matrix suitable for imputation.
+This produces a dense feature matrix appropriate for imputation models.
 
-### 3.2. Simulating Data Sparsity
+### 3.2. Target Sparsity Simulation
 
-To study performance under incomplete observations, we generate datasets at multiple densities (e.g., 90%, 70%, 50%, 30%, 10%) by:
+To simulate incomplete observations, we construct datasets at densities **0.9**, **0.7**, **0.5**, **0.3**, **0.1**.
 
-1. Randomly selecting a percentage of observations.
-2. Masking only their `watch_ratio` values.
-3. Saving a boolean mask that marks which entries were removed.
-4. Preserving all other metadata.
+For each density:
 
-This creates controlled scenarios for testing imputation quality.
+1. Randomly select a fraction of rows.
+2. Mask only their `watch_ratio` (MCAR).
+3. Save a boolean mask indicating which rows were masked.
+4. Preserve all other metadata.
 
-### 3.3. Imputation Strategies
+This provides controlled missingness scenarios for benchmarking imputation performance.
 
-We evaluate a practical set of imputation techniques that balance statistical rigor and computational feasibility on a multi-million-row dataset.
+### 3.3. Covariate Degradation Conditions
 
-#### 3.3.1. Baselines
+Beyond target sparsity, we introduce **orthogonal perturbations** to the feature matrix to test robustness:
 
-1. **Mean Imputation** — Fastest, but heavily biased.
-2. **Median Imputation** — More robust to skewed distributions.
+| Condition  | Covariate Masking                       | Gaussian Noise                    | Purpose                |
+| ---------- | --------------------------------------- | --------------------------------- | ---------------------- |
+| `baseline` | none                                    | none                              | clean setting          |
+| `M10`      | 10% MCAR masking on selected covariates | none                              | missing metadata       |
+| `N05`      | none                                    | σ=0.05·SD additive Gaussian noise | measurement error      |
+| `M10N05`   | both                                    | both                              | worst-case degradation |
 
-#### 3.3.2. Linear MICE
+Perturbed datasets are generated after target masking to avoid double-contamination of the evaluation labels.
 
-1. **MICE + Ridge Regression** — Stable, low-variance, scalable.
-2. **MICE + ElasticNet** — L1+L2 regularization; handles sparsity patterns well.
+### 3.4. Imputation Strategies
 
-#### 3.3.3. Nonlinear MICE
+We evaluate five imputers chosen for speed–accuracy practicality on a large-scale dataset.
 
-1. **MICE + RandomForestRegressor** — Captures complex interactions; slowest.
-2. **MICE + HistGradientBoostingRegressor** — Fast, expressive, highly scalable.
+#### 3.4.1. Baselines
 
-### 3.4. Evaluation
+1. **Mean Imputation** — trivial baseline; fast but biased.
+2. **Median Imputation** — robust to skew and outliers.
+
+#### 3.4.2. Linear MICE
+
+1. **MICE + Ridge Regression** — stable, low variance.
+2. **MICE + ElasticNet** — combines L1/L2; handles correlated features well.
+
+#### 3.4.3. Nonlinear MICE
+
+1. **MICE + HistGradientBoostingRegressor** — expressive, scalable, strong empirical performance.
+2. **MICE + RandomForestRegressor** — captures complex interactions; slowest. _(temporarily omitted due to long runtimes.)_
+
+### 3.5. Evaluation
 
 Evaluation is performed only on masked rows, comparing imputed values to the ground truth.
 
-#### 3.4.1. Metrics
+#### 3.5.1. Metrics
 
-1. Root Mean Squared Error (**RMSE**)
-2. Mean Absolute Error (**MAE**)
-3. **R²**
+1. Root mean squared error (**RMSE**)
+2. Mean absolute error (**MAE**)
+3. Coefficient of determination (**$R^2$**)
 
-By examining performance across sparsity levels, we identify which imputers degrade gracefully under extreme data loss and which fail.
-
-This setup directly reflects real-world recommendation environments where missing interactions must be estimated before training any ranking model.
+This framework captures how different imputers degrade under extreme sparsity and noisy metadata—conditions typical in real-world recommender logging environments.
 
 ## 4. Reproducing our Results
 
