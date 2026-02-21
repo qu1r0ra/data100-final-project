@@ -245,7 +245,7 @@ To reproduce our results, you will need the following installed:
 
 ## 6. Contributions
 
-This study was conducted by the following students of De La Salle University in partial fulfillment of the Introduction to Data Science (DATA100) class:
+This study was conducted by the following students of De La Salle University in partial fulfillment of the Principles of Data Science (DATA100) class:
 
 - Joshua Immanual Abuyuan ([@josh_abuyuan][gitlab-josh])
 - Louis Angelo Ardeta ([@la_ardeta][gitlab-louis])
