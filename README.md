@@ -250,7 +250,6 @@ This study was conducted by the following students of De La Salle University in 
 - Joshua Immanual Abuyuan ([@josh_abuyuan][gitlab-josh])
 - Louis Angelo Ardeta ([@la_ardeta][gitlab-louis])
 - Christian Joseph Bunyi ([@qu1r0ra][gitlab-cj])
-- Claudine Nicole Mendoza ([@claudine_mendoza][gitlab-nicole])
 
 <!-- Link reference definitions -->
 
